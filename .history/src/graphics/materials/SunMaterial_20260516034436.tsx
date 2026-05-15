@@ -1,0 +1,56 @@
+import { useFrame, useLoader } from "@react-three/fiber";
+import { TextureLoader } from "three";
+
+import { useMemo } from "react";
+
+import * as THREE from "three";
+
+export function SunMaterial() {
+
+  const noiseTexture =
+    useLoader(
+      TextureLoader,
+      "/textures/plasma-noise.jpg"
+    );
+
+  const configuredTexture =
+    useMemo(() => {
+
+      noiseTexture.wrapS =
+        THREE.RepeatWrapping;
+
+      noiseTexture.wrapT =
+        THREE.RepeatWrapping;
+
+      noiseTexture.repeat.set(2, 2);
+
+      return noiseTexture;
+
+    }, [noiseTexture]);
+
+  useFrame((state, delta) => {
+
+    configuredTexture.offset.x += delta * 0.01;
+
+    configuredTexture.offset.y += delta * 0.005;
+  });
+
+  return (
+
+    <mesh>
+
+      <sphereGeometry args={[1, 128, 128]} />
+
+      <meshStandardMaterial
+        map={configuredTexture}
+        emissiveMap={configuredTexture}
+        emissive={"#ff7b00"}
+        emissiveIntensity={2.2}
+        color={"#ffb347"}
+        roughness={1}
+        metalness={0}
+      />
+
+    </mesh>
+  );
+}
